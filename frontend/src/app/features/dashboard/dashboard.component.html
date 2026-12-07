@@ -1,0 +1,107 @@
+<div class="dashboard-layout">
+  <header class="topbar">
+    <div>
+      <h1>Panel Protegido</h1>
+      <span class="subtitle">Sesión validada por ASP.NET Core</span>
+    </div>
+    <button
+      type="button"
+      class="btn-logout"
+      (click)="cerrarSesion()"
+      [disabled]="cerrandoSesion()"
+    >
+      {{ cerrandoSesion() ? 'Cerrando...' : 'Cerrar sesión' }}
+    </button>
+  </header>
+
+  <main class="content">
+    <section class="card welcome-card">
+      <h2>Bienvenido, {{ authService.nombreLocal() || authService.usuario()?.nombre }}</h2>
+      <p>
+        Has accedido a una ruta protegida mediante <code>authGuard</code>. Tu nombre se conserva en
+        <code>localStorage</code> y en una cookie, mientras la sesión real se verifica en el backend mediante
+        una cookie <code>HttpOnly</code>.
+      </p>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h3>Estado en Cliente (Navegador)</h3>
+        <dl class="info-list">
+          <div>
+            <dt>localStorage (<code>{{ claveLocalStorage }}</code>)</dt>
+            <dd>{{ authService.leerNombreLocalStorage() || 'No definido' }}</dd>
+          </div>
+          <div>
+            <dt>Cookie <code>usuario_nombre</code></dt>
+            <dd>{{ cookieNombre() || 'No presente' }}</dd>
+          </div>
+          <div>
+            <dt>Cookie <code>XSRF-TOKEN</code> (CSRF)</dt>
+            <dd>{{ xsrfCookiePresente() ? 'Activa' : 'No detectada' }}</dd>
+          </div>
+          <div>
+            <dt>Cookie <code>.LoginApp.Session</code></dt>
+            <dd>Protegida con <strong>HttpOnly</strong> (no legible por JS)</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="card">
+        <h3>Sesión Validada en Backend (.NET)</h3>
+        @if (authService.usuario(); as user) {
+          <dl class="info-list">
+            <div>
+              <dt>ID de Usuario</dt>
+              <dd>{{ user.id }}</dd>
+            </div>
+            <div>
+              <dt>Nombre</dt>
+              <dd>{{ user.nombre }}</dd>
+            </div>
+            <div>
+              <dt>Correo</dt>
+              <dd>{{ user.correo }}</dd>
+            </div>
+            <div>
+              <dt>Rol</dt>
+              <dd><span class="role-pill">{{ user.rol }}</span></dd>
+            </div>
+          </dl>
+        }
+      </article>
+    </section>
+
+    <section class="card">
+      <h3>Pruebas de Validación Backend y Seguridad</h3>
+      <p class="helper-text">
+        Usa estos botones para verificar las respuestas HTTP del backend (<code>200</code>, <code>403</code> y <code>401</code> por expiración).
+      </p>
+
+      <div class="actions">
+        <button type="button" class="btn-action primary" (click)="validarSesionBackend()">
+          Validar sesión en backend (GET /api/perfil)
+        </button>
+        <button type="button" class="btn-action secondary" (click)="probarRutaAdmin()">
+          Probar ruta solo Admin (200 / 403)
+        </button>
+        <button type="button" class="btn-action danger" (click)="simularExpiracionServidor()">
+          Simular expiración en servidor
+        </button>
+      </div>
+
+      @if (resultadoAccion()) {
+        <div
+          class="result-box"
+          [class.ok]="tipoResultado() === 'ok'"
+          [class.error]="tipoResultado() === 'error'"
+          [class.warning]="tipoResultado() === 'warning'"
+          role="status"
+          aria-live="polite"
+        >
+          {{ resultadoAccion() }}
+        </div>
+      }
+    </section>
+  </main>
+</div>

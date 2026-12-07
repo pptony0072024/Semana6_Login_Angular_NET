@@ -1,0 +1,67 @@
+@baseUrl = http://localhost:5000
+
+### 1. Obtener Token CSRF/XSRF (ejecutar primero)
+# @name csrf
+GET {{baseUrl}}/api/auth/csrf
+Accept: application/json
+
+###
+@xsrfToken = {{csrf.response.body.$.token}}
+
+### 2. Login con credenciales inválidas (espera 401 Unauthorized)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrfToken}}
+
+{
+  "correo": "admin@uniandes.edu.ec",
+  "clave": "ClaveIncorrecta"
+}
+
+### 3. Login con datos inválidos (espera 400 Bad Request)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrfToken}}
+
+{
+  "correo": "no-es-correo",
+  "clave": "123"
+}
+
+### 4. Login válido (Admin - espera 200 OK y cookies .LoginApp.Session + usuario_nombre)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrfToken}}
+
+{
+  "correo": "admin@uniandes.edu.ec",
+  "clave": "Admin123!"
+}
+
+### 5. Validar sesión desde el backend (espera 200 OK)
+GET {{baseUrl}}/api/auth/session
+Accept: application/json
+
+### 6. Acceder a perfil protegido (espera 200 OK)
+GET {{baseUrl}}/api/perfil
+Accept: application/json
+
+### 7. Acceder a ruta solo Admin (espera 200 OK con admin, 403 Forbidden con estudiante)
+GET {{baseUrl}}/api/perfil/admin
+Accept: application/json
+
+### 8. Obtener nuevo CSRF tras login para Logout
+# @name csrfLogout
+GET {{baseUrl}}/api/auth/csrf
+Accept: application/json
+
+###
+@xsrfLogout = {{csrfLogout.response.body.$.token}}
+
+### 9. Cerrar sesión (espera 200 OK)
+POST {{baseUrl}}/api/auth/logout
+X-XSRF-TOKEN: {{xsrfLogout}}
+
+### 10. Validar sesión tras logout (espera 401 Unauthorized)
+GET {{baseUrl}}/api/auth/session
+Accept: application/json

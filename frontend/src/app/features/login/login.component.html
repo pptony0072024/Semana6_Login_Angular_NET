@@ -1,0 +1,100 @@
+<main class="login-page">
+  <section class="login-card" aria-labelledby="login-title">
+    <header class="login-header">
+      <span class="badge">UNIANDES · Aplicaciones Web</span>
+      <h1 id="login-title">Iniciar Sesión</h1>
+      <p>Autenticación con Angular, localStorage y validación de sesión segura en .NET</p>
+    </header>
+
+    @if (avisoExpiracion()) {
+      <div class="alert alert-warning" role="alert" aria-live="polite">
+        Tu sesión expiró o fue invalidada por el servidor. Por favor, vuelve a iniciar sesión.
+      </div>
+    }
+
+    @if (errorMensaje()) {
+      <div class="alert alert-error" role="alert" aria-live="assertive">
+        <strong>Error:</strong> {{ errorMensaje() }}
+        @if (intentosRestantes() !== null && intentosRestantes()! > 0) {
+          <div class="attempts">Intentos restantes antes de bloqueo temporal: {{ intentosRestantes() }}</div>
+        }
+      </div>
+    }
+
+    <form [formGroup]="formulario" (ngSubmit)="onSubmit()" novalidate>
+      <div class="form-group">
+        <label for="correo">Correo electrónico</label>
+        <input
+          id="correo"
+          type="email"
+          formControlName="correo"
+          autocomplete="username"
+          placeholder="usuario@uniandes.edu.ec"
+          [attr.aria-invalid]="correoControl.invalid && correoControl.touched"
+          aria-describedby="correo-error"
+        />
+        @if (correoControl.touched && correoControl.errors) {
+          <div id="correo-error" class="field-error" role="alert">
+            @if (correoControl.errors['required']) {
+              <span>El correo electrónico es obligatorio.</span>
+            } @else if (correoControl.errors['email']) {
+              <span>Ingresa un formato de correo válido.</span>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="clave">Contraseña</label>
+        <div class="password-wrapper">
+          <input
+            id="clave"
+            [type]="mostrarClave() ? 'text' : 'password'"
+            formControlName="clave"
+            autocomplete="current-password"
+            placeholder="Mínimo 6 caracteres"
+            [attr.aria-invalid]="claveControl.invalid && claveControl.touched"
+            aria-describedby="clave-error"
+          />
+          <button
+            type="button"
+            class="toggle-btn"
+            (click)="alternarVisibilidadClave()"
+            [attr.aria-label]="mostrarClave() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          >
+            {{ mostrarClave() ? 'Ocultar' : 'Ver' }}
+          </button>
+        </div>
+        @if (claveControl.touched && claveControl.errors) {
+          <div id="clave-error" class="field-error" role="alert">
+            @if (claveControl.errors['required']) {
+              <span>La contraseña es obligatoria.</span>
+            } @else if (claveControl.errors['minlength']) {
+              <span>La contraseña debe tener al menos 6 caracteres.</span>
+            }
+          </div>
+        }
+      </div>
+
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="formulario.invalid || cargando()"
+      >
+        {{ cargando() ? 'Validando sesión...' : 'Iniciar sesión' }}
+      </button>
+    </form>
+
+    <div class="demo-box">
+      <p class="demo-title">Accesos rápidos de prueba:</p>
+      <div class="demo-actions">
+        <button type="button" class="btn-secondary" (click)="cargarCredencialesDemo('admin')">
+          Admin (rol admin)
+        </button>
+        <button type="button" class="btn-secondary" (click)="cargarCredencialesDemo('estudiante')">
+          Estudiante (rol estudiante)
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
